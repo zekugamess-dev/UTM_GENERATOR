@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { background-color: #f4f6f8; margin: 0; padding: 30px 15px; display: flex; justify-content: center; }
-    .card { background: #ffffff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); max-width: 700px; width: 100%; }
+    .card { background: #ffffff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); max-width: 750px; width: 100%; }
     h2 { margin-top: 0; color: #008445; font-size: 22px; border-bottom: 2px solid #eef7f2; padding-bottom: 10px; }
     
     .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
@@ -31,7 +31,7 @@
 <body>
 
 <div class="card">
-  <h2>UTM Builder - Loyalty</h2>
+  <h2>UTM Builder - Loyalty / Falabella</h2>
   
   <div class="tabs">
     <button class="tab-btn active" id="btnPropios" onclick="setMode('propios')">Medios Propios (CRM / Orgánico)</button>
@@ -40,7 +40,7 @@
 
   <div class="grid">
     <div class="form-group full-width">
-      <label>URL Destino</label>
+      <label>URL Destino (URL Base)</label>
       <input type="text" id="baseUrl" placeholder="https://www.cmrpuntos.cl/..." oninput="generateUTM()">
     </div>
 
@@ -50,48 +50,27 @@
     </div>
 
     <div class="form-group">
-      <label>Sender (BU)</label>
-      <select id="sender" onchange="generateUTM()">
-        <option value="cmr-puntos">cmr-puntos (cmrpts)</option>
-        <option value="banco-falabella">banco-falabella (bf)</option>
-        <option value="falabella">falabella (fb)</option>
-        <option value="fazil">fazil (fz)</option>
-        <option value="sodimac">sodimac (sodi)</option>
-        <option value="tottus">tottus (tottos)</option>
-      </select>
+      <label>Sender (Unidad de Negocio)</label>
+      <select id="sender" onchange="generateUTM()"></select>
     </div>
 
     <div class="form-group">
       <label>Producto</label>
-      <select id="producto" onchange="generateUTM()">
-        <option value="loyalty">loyalty</option>
-        <option value="CABF">Cuenta Ahorro Banco Falabella (CABF)</option>
-        <option value="CAC">Cuenta Ahorro Clásica (CAC)</option>
-        <option value="TCCMR">TC CMR (TCCMR)</option>
-        <option value="CCC">Cuenta Corriente (CCC)</option>
-        <option value="CC">Crédito Consumo (CC)</option>
-      </select>
+      <select id="producto" onchange="generateUTM()"></select>
     </div>
 
     <div class="form-group">
       <label>Tipo de Campaña</label>
-      <select id="tipoCampana" onchange="generateUTM()">
-        <option value="branformance">branformance</option>
-        <option value="performance">performance</option>
-        <option value="branding">branding</option>
-      </select>
+      <select id="tipoCampana" onchange="generateUTM()"></select>
     </div>
 
     <div class="form-group">
       <label>Estrategia</label>
-      <select id="estrategia" onchange="generateUTM()">
-        <option value="tactica">tactica</option>
-        <option value="aon">aon (Always On)</option>
-      </select>
+      <select id="estrategia" onchange="generateUTM()"></select>
     </div>
 
     <div class="form-group">
-      <label>Source (Origen)</label>
+      <label>Source (Fuente / Origen)</label>
       <select id="source" onchange="generateUTM()"></select>
     </div>
 
@@ -107,29 +86,16 @@
 
     <div class="form-group">
       <label>Term (Segmentación)</label>
-      <select id="term" onchange="generateUTM()">
-        <option value="bbdd">bbdd</option>
-        <option value="abierta">abierta</option>
-        <option value="cliente">cliente</option>
-        <option value="no-cliente">no-cliente</option>
-        <option value="remarketing">remarketing</option>
-        <option value="lookalike">lookalike</option>
-      </select>
+      <select id="term" onchange="generateUTM()"></select>
     </div>
 
     <div class="form-group" id="tipoCompraGroup" style="display:none;">
       <label>Tipo de Compra</label>
-      <select id="tipoCompra" onchange="generateUTM()">
-        <option value="na">na</option>
-        <option value="cpc">cpc</option>
-        <option value="cpm">cpm</option>
-        <option value="cpv">cpv</option>
-        <option value="cpa">cpa</option>
-      </select>
+      <select id="tipoCompra" onchange="generateUTM()"></select>
     </div>
 
     <div class="form-group full-width">
-      <label>Texto Libre Campaña (ej: mail-canje-escolar-cl)</label>
+      <label>Texto Libre Campaña (Sin espacios, ej: mail-canje-escolar-cl)</label>
       <input type="text" id="freeText" placeholder="descripcion-corta" oninput="generateUTM()">
     </div>
   </div>
@@ -144,17 +110,33 @@
 <script>
   let mode = 'propios';
 
-  // Configuración de opciones desplegables según la lógica del Excel
-  const sourcesPropios = ["marketing-directo", "app", "figital", "whatsapp", "vitrinas", "chatlia", "google", "instagram", "facebook"];
-  const mediumsPropios = ["email", "sms", "push-notification", "cuponera", "qr", "banca-en-linea", "card", "social-media"];
-  const formatosPropios = ["promocional", "estandar", "transaccional", "invitacion", "seguimiento", "welcomepack", "news"];
+  // EXTRACTOS EXACTOS DEL EXCEL (BBDD MP, BBDD MPA, Glosario, Tablas Auxiliares)
+  const allSenders = ['bf', 'cmrpts', 'fb', 'fz', 'fpay', 'ln', 'sodi', 'tottos', 'saga', 'bf-ipg', 'bf-soicos', 'fb-soicos', 'bf-sm', 'cmrpts-sm', 'fb-sm', 'fazil-sm', 'fpay-sm', 'ln-sm', 'sodi-sm', 'tottus-sm', 'saga-sm', 'banco-falabella', 'cmr-puntos', 'falabella', 'fazil', 'linio', 'sodimac', 'tottus', 'cvd-bancofalabella', 'cvd-sodimac', 'cvd-falabella', 'cvd-tottus', 'cvd-ikea'];
+  
+  const allProducts = ['CABF', 'CAC', 'TCCMR', 'TCCMRADI', 'CCC', 'CTANC', 'CC', 'CH', 'CAUTO', 'AV', 'SAV', 'RC', 'CV', 'FM', 'DP', 'SV', 'SS', 'SAUT', 'CMRP', 'CJ', 'CJG', 'LY', 'FG', 'QR', 'BP', 'DB', 'AL', 'EDDU', 'CDAT', 'CDT', 'DIG', 'CAP', 'CT', 'RT', 'CONS', 'CCNCJ', 'CMR', 'BNCO', 'PYME', 'VJ', 'cuenta-ahorro-banco-falabella', 'cuenta-ahorro-clasica', 'tarjeta-credito-cmr', 'tarjeta-credito-cmr-adicional', 'cuenta-corriente-cliente', 'cta-cte-nc', 'credito-consumo', 'credito-hipotecario', 'credito-automotriz', 'avance', 'super-avance', 'rapicash', 'cuenta-vista', 'fondos-mutuos', 'deposito-a-plazo', 'seguro-vida', 'seguro-siniestro', 'seguro-automotriz', 'cmr-puntos', 'cuenta-joven', 'canje', 'loyalty', 'figital', 'codigo-qr', 'bip', 'debito', 'alianzas', 'eddu', 'cdat-inversion-banco-falabella', 'cdt-inversion-banco-falabella', 'digitalizacion', 'cuenta-ahorro-pac', 'cueteo', 'retail', 'consolidacion', 'cc-nc-joven', 'cmr', 'banco', 'pymes', 'viajes', 'seguros-fraude', 'sf-fra', 'sostenibilidad', 'search', 'rrss', 'on-us', 'on-them', 'funcionalidades', 'cuenta', 'seguros-tp', 'cuenta-sueldo', 'prestamo-efectivo', 'pre-efec', 'cts', 'dpf', 'repro', 'repro-giro', 'cuoti', 'tarjeta-credito-cmr-garantia', 'bnpl', 'cobranzas'];
 
-  const sourcesPagados = ["facebook", "instagram", "google", "tiktok", "twitter", "dv360", "youtube", "programatic", "pinterest"];
-  const mediumsPagados = ["paid-media", "influencers", "cpc"];
-  const formatosPagados = ["responsive", "discovery", "trueview", "mixed", "linkad", "carrusel", "banner", "video", "display", "na"];
+  const allTiposCampana = ['performance', 'branding', 'branformance'];
+  const allEstrategias = ['aon', 'tactica'];
+  const allTerms = ['abierta', 'intereses', 'cliente', 'no-cliente', 'bbdd', 'remarketing', 'lookalike', 'demografico', 'custom-intent', 'in-marketing', 'mixed', 'na'];
+  const allTiposCompra = ['cpm', 'cpc', 'cpv', 'cpa', 'cpd', 'cpe', 'cpl', 'na'];
+
+  const sourcesPropios = ['marketing-directo', 'app', 'figital', 'whatsapp', 'vitrinas', 'chatlia', 'google', 'twitter', 'instragram', 'facebook', 'youtube', 'peoplemedia', 'TapTap', 'Seedtag', 'RCN TV', 'Los40', 'Caracol', 'prensa', 'cenefa', 'decidata', 'el-dia', 'meta', 'ravacol', 'linkedin'];
+  const sourcesPagados = ['facebook', 'tiktok', 'sunmedia', 'pinterest', 'twitter', 'dv360', 'instagram', 'twitch', 'youtube', 'programatic', 'canalrcncom', 'peoplemedia', 'publimetrocom', 'pulzocom', 'rcnradiocom', 'seedtag', 'semanacomco', 'showheroes', 'taptap', 'vibrafm', 'vidoomy', 'teads', 'fbig', 'feria-de-consumo', 'el-tiempo', 'rcntv', 'prensa', 'uber', 'google', 'arkeero', 'disney', 'whatsapp', 'decidata', 'voltan', 'tv-sync', 'el-dia', 'spotify', 'pluto-tv', 'mediastream', 'rappi', 'bing', 'meta', 'ravacol'];
+
+  const mediumsPropios = ['email', 'sms', 'whatsapp', 'cuponera', 'qr', 'push-notification', 'banca-en-linea', 'referral', 'social-media', 'articulos', 'call-to-action', 'banner', 'paid-media', 'card'];
+  const mediumsPagados = ['cpc', 'paid-media', 'qr', 'push-notification', 'email', 'sms', 'call-to-action', 'organic', 'banner', 'banner-app', 'pop-up-banca-en-linea', 'na', 'cuponera'];
+
+  const formatosPropios = ['news', 'estandar', 'promocional', 'transaccional', 'invitacion', 'seguimiento', 'welcomepack', 'recordatorio', 'agradecimiento', 'encuesta', 'suscripcion', 'reserva', 'recuperacion', 'cumpleanos', 'confirmacion-transaccion', 'estado-de-cuenta', 'seguridad', 'alertas', 'consejos-financieros', 'actualizaciones', 'bienvenida', 'eventos', 'na', 'confirmacion', 'autoatencion', 'autenticacion', 'actualizacion', 'alerta', 'notificacion', 'call-to-action', 'pdf', 'ejecutivo', 'pop', 'pop-merchandising', 'pop-volantes', 'pop-afiches', 'gigantografia', 'impreso', 'enlace-sitio', 'enlace-wahtsapp', 'enlace-app', 'banner', 'video', 'site-web', 'placement', 'botones', 'enlaces', 'formulario', 'pop-up', 'ventana-de-salida', 'nativo', 'nativo-video', 'responsive', 'carrusel', 'calugas', 'push-notification', 'push-notification-link-web', 'push-notification-link-whatsapp', 'card', 'shadow', 'tweet', 'post', 'short', 'organic', 'folleto', 'cenefa', 'non_skip', 'trends', 'social_extention'];
+  const formatosPagados = ['na', 'responsive', 'discovery', 'trueview', 'mixed', 'linkad', 'ppla', 'ppv', 'carrusel', 'slideshow', 'collection', 'story', 'bumper', 'banner', 'app', 'search-brand-exa', 'search-brand-phr', 'search-brand-exaphr', 'search-category-exa', 'search-category-phr', 'search-category-exaphr', 'search-comp-exa', 'search-comp-phr', 'search-comp-exaphr', 'search-dsa', 'mixto', 'post', 'push', 'pin-promocionado', 'pin-carro-de-compra', 'pin-video', 'pin-imagen', 'video', 'search', 'display', 'dv360', 'minga', 'steam-display', 'short', 'poplemedia', 'banners', 'contenido', 'nativos', 'publireportaje', 'tomadehome', 'audio ads', 'audio', 'connectedtv', 'dooh', 'top-view', 'top-feed', 'tweetcard', 'itt', 'nonskip', 'ppa', 'pplv', 'tvsync', 'interstitial', 'mensaje', 'native-video-vertical', 'native', 'itt-slider', 'contextual-video-instream', 'contextual-video-instream-onstream', 'video-pre-roll', 'trends', 'social_extention', 'pmax', 'push_ads', 'standard_banners'];
 
   function init() {
     document.getElementById('launchDate').valueAsDate = new Date();
+    fillSelect('sender', allSenders);
+    fillSelect('producto', allProducts);
+    fillSelect('tipoCampana', allTiposCampana);
+    fillSelect('estrategia', allEstrategias);
+    fillSelect('term', allTerms);
+    fillSelect('tipoCompra', allTiposCompra);
     setMode('propios');
   }
 
@@ -180,7 +162,7 @@
   function formatDate(dateStr) {
     if (!dateStr) return '';
     const parts = dateStr.split('-');
-    return `${parts[2]}-${parts[1]}-${parts[0]}`; // Convierte YYYY-MM-DD a DD-MM-YYYY
+    return `${parts[2]}-${parts[1]}-${parts[0]}`; // Convierte de YYYY-MM-DD a DD-MM-YYYY
   }
 
   function cleanText(text) {
@@ -190,7 +172,7 @@
   function generateUTM() {
     let rawUrl = document.getElementById('baseUrl').value.trim();
     if (!rawUrl) {
-      document.getElementById('resultUrl').innerText = "Ingresa los datos para construir la URL...";
+      document.getElementById('resultUrl').innerText = "Ingresa la URL Destino para construir el enlace...";
       return;
     }
 
@@ -215,11 +197,11 @@
       let utmContent = "";
 
       if (mode === 'propios') {
-        // Lógica Medios Propios Excel: [Fecha]_[Sender]_[Producto]_[TipoCamp]_[TextoLibre]
+        // [Fecha]_[Sender]_[Producto]_[TipoCamp]_[TextoLibre]
         utmCampaign = `${date}_${sender}_${producto}_${tipoCampana}${freeText ? '_' + freeText : ''}`;
         utmContent = estrategia;
       } else {
-        // Lógica Medios Pagados Excel: [Fecha]-[Sender]-[Producto]-[Term]-[Estrategia]-[TipoCamp]-[Source]-[Formato]-[TextoLibre]
+        // [Fecha]_[Sender]_[Producto]_[Term]_[Estrategia]_[TipoCamp]_[Source]_[Formato]_[TextoLibre]
         utmCampaign = `${date}_${sender}_${producto}_${term}_${estrategia}_${tipoCampana}_${source}_${formato}${freeText ? '_' + freeText : ''}`;
         utmContent = `${sender}_${producto}_${formato}_${tipoCompra}`;
       }
