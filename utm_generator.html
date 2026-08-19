@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generador de UTM - Banco Falabella</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: #f4f6f8; margin: 0; padding: 40px 20px; display: flex; justify-content: center; }
+    .card { background: #ffffff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); max-width: 600px; width: 100%; }
+    h2 { margin-top: 0; color: #008445; font-size: 24px; } /* Verde Falabella */
+    p { color: #555; font-size: 14px; margin-bottom: 24px; }
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; color: #333; font-size: 14px; }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+    input:focus, select:focus { border-color: #008445; outline: none; }
+    .output-group { margin-top: 24px; background: #eef7f2; padding: 16px; border-radius: 8px; border: 1px solid #bce3cb; }
+    .output-url { word-break: break-all; font-family: monospace; font-size: 13px; color: #1e3a2b; margin-bottom: 12px; display: block; }
+    .btn-copy { background-color: #008445; color: white; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; width: 100%; transition: background 0.2s; }
+    .btn-copy:hover { background-color: #006635; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Generador de UTM</h2>
+  <p>Ingresa la URL base y configura los parámetros para generar el enlace final de seguimiento.</p>
+
+  <div class="form-group">
+    <label for="baseUrl">URL Destino (ej: https://www.bancofalabella.cl/credito-de-consumo)</label>
+    <input type="text" id="baseUrl" placeholder="https://www.bancofalabella.cl/..." oninput="generateUTM()">
+  </div>
+
+  <div class="form-group">
+    <label for="utmSource">UTM Source (Origen)</label>
+    <select id="utmSource" onchange="generateUTM()">
+      <option value="facebook">Facebook</option>
+      <option value="google">Google</option>
+      <option value="instagram">Instagram</option>
+      <option value="email">Email Marketing</option>
+      <option value="crm">CRM / Push</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="utmMedium">UTM Medium (Medio)</label>
+    <select id="utmMedium" onchange="generateUTM()">
+      <option value="cpc">CPC (Pago)</option>
+      <option value="organic">Orgánico</option>
+      <option value="newsletter">Newsletter</option>
+      <option value="social">Social</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="utmCampaign">UTM Campaign (Campaña)</label>
+    <input type="text" id="utmCampaign" placeholder="ej: avance_tarjeta_agosto" oninput="generateUTM()">
+  </div>
+
+  <div class="form-group">
+    <label for="utmContent">UTM Content (Opcional)</label>
+    <input type="text" id="utmContent" placeholder="ej: banner_promocional_v1" oninput="generateUTM()">
+  </div>
+
+  <div class="output-group">
+    <label>URL Final con UTM:</label>
+    <span class="output-url" id="resultUrl">Rellena los campos para generar la URL...</span>
+    <button class="btn-copy" onclick="copyToClipboard()">Copiar URL</button>
+  </div>
+</div>
+
+<script>
+  function cleanText(text) {
+    return text.trim().toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_-]/g, '');
+  }
+
+  function generateUTM() {
+    let rawUrl = document.getElementById('baseUrl').value.trim();
+    const source = document.getElementById('utmSource').value;
+    const medium = document.getElementById('utmMedium').value;
+    const campaign = cleanText(document.getElementById('utmCampaign').value);
+    const content = cleanText(document.getElementById('utmContent').value);
+
+    if (!rawUrl) {
+      document.getElementById('resultUrl').innerText = "Ingresa una URL base...";
+      return;
+    }
+
+    try {
+      // Asegurar protocolo
+      if (!rawUrl.startsWith('http://') && !rawUrl.startsWith('https://')) {
+        rawUrl = 'https://' + rawUrl;
+      }
+
+      const urlObj = new URL(rawUrl);
+      urlObj.searchParams.set('utm_source', source);
+      urlObj.searchParams.set('utm_medium', medium);
+      if (campaign) urlObj.searchParams.set('utm_campaign', campaign);
+      if (content) urlObj.searchParams.set('utm_content', content);
+
+      document.getElementById('resultUrl').innerText = urlObj.toString();
+    } catch (e) {
+      document.getElementById('resultUrl').innerText = "URL no válida";
+    }
+  }
+
+  function copyToClipboard() {
+    const textToCopy = document.getElementById('resultUrl').innerText;
+    if (textToCopy && !textToCopy.startsWith("Ingresa") && !textToCopy.startsWith("URL no")) {
+      navigator.clipboard.writeText(textToCopy);
+      alert('¡URL copiada al portapapeles!');
+    }
+  }
+</script>
+
+</body>
+</html>
