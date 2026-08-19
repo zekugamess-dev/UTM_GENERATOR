@@ -4,115 +4,212 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>UTM Builder - Falabella / Loyalty</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { background-color: #f4f6f8; margin: 0; padding: 30px 15px; display: flex; justify-content: center; }
-    .card { background: #ffffff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); max-width: 750px; width: 100%; }
-    h2 { margin-top: 0; color: #008445; font-size: 22px; border-bottom: 2px solid #eef7f2; padding-bottom: 10px; }
-    
-    .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
-    .tab-btn { flex: 1; padding: 10px; border: 1px solid #008445; background: #fff; color: #008445; font-weight: bold; border-radius: 6px; cursor: pointer; text-align: center; }
-    .tab-btn.active { background: #008445; color: #fff; }
+    :root {
+      --primary: #008445;
+      --primary-hover: #006635;
+      --primary-light: #eef7f2;
+      --primary-border: #bce3cb;
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --radius: 10px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+    }
 
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body { background-color: var(--bg); color: var(--text-main); margin: 0; padding: 40px 16px; display: flex; justify-content: center; min-height: 100vh; }
+    
+    .container { background: var(--surface); padding: 32px; border-radius: 16px; box-shadow: var(--shadow); max-width: 820px; width: 100%; border: 1px solid var(--border); }
+    
+    /* Header */
+    .header-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon { width: 12px; height: 24px; background: var(--primary); border-radius: 3px; }
+    h2 { margin: 0; color: var(--text-main); font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    
+    .country-selector { display: flex; align-items: center; gap: 8px; background: #f9fafb; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); }
+    .country-selector label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; }
+    .country-selector select { padding: 4px 6px; font-size: 13px; border-radius: 6px; border: 1px solid var(--border); font-weight: 600; background: #fff; cursor: pointer; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 8px; background: #f3f4f6; padding: 4px; border-radius: 10px; margin-bottom: 24px; }
+    .tab-btn { flex: 1; padding: 10px 12px; border: none; background: transparent; color: var(--text-muted); font-weight: 600; border-radius: 8px; cursor: pointer; text-align: center; font-size: 13px; transition: all 0.2s ease; }
+    .tab-btn:hover { color: var(--text-main); }
+    .tab-btn.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Form Grid */
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .full-width { grid-column: span 2; }
     
-    .form-group { margin-bottom: 10px; }
-    label { display: block; font-weight: 600; margin-bottom: 4px; color: #333; font-size: 13px; }
-    input, select { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 13px; }
-    input:focus, select:focus { border-color: #008445; outline: none; }
+    .form-group { margin-bottom: 4px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; color: var(--text-main); font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 14px; background-color: #fff; color: var(--text-main); transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+    input:focus, select:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(0, 132, 69, 0.15); }
+    input::placeholder { color: #9ca3af; }
     
-    .output-group { margin-top: 20px; background: #eef7f2; padding: 15px; border-radius: 8px; border: 1px solid #bce3cb; }
-    .output-url { word-break: break-all; font-family: monospace; font-size: 12px; color: #1e3a2b; margin-bottom: 10px; display: block; min-height: 35px; }
-    .btn-copy { background-color: #008445; color: white; border: none; padding: 10px; border-radius: 6px; cursor: pointer; font-weight: 600; width: 100%; transition: background 0.2s; }
-    .btn-copy:hover { background-color: #006635; }
+    /* Output Box */
+    .output-group { margin-top: 28px; background: var(--primary-light); padding: 20px; border-radius: 12px; border: 1px solid var(--primary-border); }
+    .output-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .output-title { font-size: 12px; font-weight: 700; color: var(--primary-hover); text-transform: uppercase; letter-spacing: 0.04em; }
+    .output-url { word-break: break-all; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #14532d; background: #ffffff; padding: 12px 14px; border-radius: 8px; border: 1px solid #dcfce7; margin-bottom: 14px; display: block; min-height: 44px; line-height: 1.5; }
+    
+    .btn-copy { background-color: var(--primary); color: white; border: none; padding: 12px 16px; border-radius: var(--radius); cursor: pointer; font-weight: 600; font-size: 14px; width: 100%; transition: all 0.2s ease; display: flex; justify-content: center; align-items: center; gap: 8px; }
+    .btn-copy:hover { background-color: var(--primary-hover); }
+    .btn-copy.copied { background-color: #15803d; }
+
+    /* Glossary */
+    .glossary-search { margin-bottom: 20px; }
+    .glossary-tables { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-height: 480px; overflow-y: auto; padding-right: 4px; }
+    .glossary-card h4 { margin: 0 0 12px 0; font-size: 14px; color: var(--primary); border-bottom: 2px solid var(--primary-light); padding-bottom: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background-color: #f9fafb; color: var(--text-muted); font-size: 11px; text-transform: uppercase; font-weight: 700; position: sticky; top: 0; z-index: 10; }
+    tr:hover { background-color: #f9fafb; }
+    .badge-acronym { background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 12px; }
+
+    @media (max-width: 640px) {
+      .grid, .glossary-tables { grid-template-columns: 1fr; }
+      .full-width { grid-column: span 1; }
+      .container { padding: 20px; }
+    }
   </style>
 </head>
 <body>
 
-<div class="card">
-  <h2>UTM Builder - Loyalty / Falabella</h2>
+<div class="container">
+  <div class="header-row">
+    <div class="brand">
+      <div class="brand-icon"></div>
+      <h2>UTM Builder Loyalty</h2>
+    </div>
+    <div class="country-selector">
+      <label for="country">País</label>
+      <select id="country">
+        <option value="cl">Chile (CL)</option>
+        <option value="pe">Perú (PE)</option>
+        <option value="co">Colombia (CO)</option>
+      </select>
+    </div>
+  </div>
   
   <div class="tabs">
-    <button class="tab-btn active" id="btnPropios" onclick="setMode('propios')">Medios Propios (CRM / Orgánico)</button>
-    <button class="tab-btn" id="btnPagados" onclick="setMode('pagados')">Medios Pagados (Paid Media)</button>
+    <button class="tab-btn active" id="btnPropios" onclick="setTab('propios')">Medios Propios (CRM)</button>
+    <button class="tab-btn" id="btnPagados" onclick="setTab('pagados')">Medios Pagados (Paid)</button>
+    <button class="tab-btn" id="btnGlosario" onclick="setTab('glosario')">📖 Glosario Siglas</button>
   </div>
 
-  <div class="grid">
-    <div class="form-group full-width">
-      <label>URL Destino (URL Base)</label>
-      <input type="text" id="baseUrl" placeholder="https://www.cmrpuntos.cl/..." oninput="generateUTM()">
+  <!-- Formulario UTM -->
+  <div id="tabForm" class="tab-content active">
+    <div class="grid">
+      <div class="form-group full-width">
+        <label>URL Destino (URL Base)</label>
+        <input type="text" id="baseUrl" placeholder="https://www.cmrpuntos.cl/destino-del-mes" oninput="generateUTM()">
+      </div>
+
+      <div class="form-group">
+        <label>Fecha Lanzamiento</label>
+        <input type="date" id="launchDate" onchange="generateUTM()">
+      </div>
+
+      <div class="form-group">
+        <label>Sender (BU / Marca)</label>
+        <select id="sender" onchange="generateUTM()"></select>
+      </div>
+
+      <div class="form-group">
+        <label>Producto</label>
+        <select id="producto" onchange="generateUTM()"></select>
+      </div>
+
+      <div class="form-group">
+        <label>Tipo de Campaña</label>
+        <select id="tipoCampana" onchange="generateUTM()"></select>
+      </div>
+
+      <div class="form-group">
+        <label>Estrategia</label>
+        <select id="estrategia" onchange="generateUTM()"></select>
+      </div>
+
+      <div class="form-group">
+        <label>Source (Origen)</label>
+        <select id="source" onchange="generateUTM()"></select>
+      </div>
+
+      <div class="form-group">
+        <label>Medium (Medio)</label>
+        <select id="medium" onchange="generateUTM()"></select>
+      </div>
+
+      <div class="form-group">
+        <label>Formato / Anuncio</label>
+        <select id="formato" onchange="generateUTM()"></select>
+      </div>
+
+      <div class="form-group">
+        <label>Term (Segmentación)</label>
+        <select id="term" onchange="generateUTM()"></select>
+      </div>
+
+      <div class="form-group" id="tipoCompraGroup" style="display:none;">
+        <label>Tipo de Compra</label>
+        <select id="tipoCompra" onchange="generateUTM()"></select>
+      </div>
+
+      <div class="form-group full-width">
+        <label>Texto Libre Campaña</label>
+        <input type="text" id="freeText" placeholder="ej: mail-canje-escolar-cl" oninput="generateUTM()">
+      </div>
     </div>
 
-    <div class="form-group">
-      <label>Fecha Lanzamiento</label>
-      <input type="date" id="launchDate" onchange="generateUTM()">
-    </div>
-
-    <div class="form-group">
-      <label>Sender (Unidad de Negocio)</label>
-      <select id="sender" onchange="generateUTM()"></select>
-    </div>
-
-    <div class="form-group">
-      <label>Producto</label>
-      <select id="producto" onchange="generateUTM()"></select>
-    </div>
-
-    <div class="form-group">
-      <label>Tipo de Campaña</label>
-      <select id="tipoCampana" onchange="generateUTM()"></select>
-    </div>
-
-    <div class="form-group">
-      <label>Estrategia</label>
-      <select id="estrategia" onchange="generateUTM()"></select>
-    </div>
-
-    <div class="form-group">
-      <label>Source (Fuente / Origen)</label>
-      <select id="source" onchange="generateUTM()"></select>
-    </div>
-
-    <div class="form-group">
-      <label>Medium (Medio)</label>
-      <select id="medium" onchange="generateUTM()"></select>
-    </div>
-
-    <div class="form-group">
-      <label>Formato / Anuncio</label>
-      <select id="formato" onchange="generateUTM()"></select>
-    </div>
-
-    <div class="form-group">
-      <label>Term (Segmentación)</label>
-      <select id="term" onchange="generateUTM()"></select>
-    </div>
-
-    <div class="form-group" id="tipoCompraGroup" style="display:none;">
-      <label>Tipo de Compra</label>
-      <select id="tipoCompra" onchange="generateUTM()"></select>
-    </div>
-
-    <div class="form-group full-width">
-      <label>Texto Libre Campaña (Sin espacios, ej: mail-canje-escolar-cl)</label>
-      <input type="text" id="freeText" placeholder="descripcion-corta" oninput="generateUTM()">
+    <div class="output-group">
+      <div class="output-header">
+        <span class="output-title">URL Final Generada</span>
+      </div>
+      <span class="output-url" id="resultUrl">Completa la URL de destino para generar el enlace...</span>
+      <button class="btn-copy" id="btnCopy" onclick="copyToClipboard()">
+        <span>Copiar URL al Portapapeles</span>
+      </button>
     </div>
   </div>
 
-  <div class="output-group">
-    <label>URL Final Generada:</label>
-    <span class="output-url" id="resultUrl">Ingresa los datos para construir la URL...</span>
-    <button class="btn-copy" onclick="copyToClipboard()">Copiar URL</button>
+  <!-- Glosario -->
+  <div id="tabGlosario" class="tab-content">
+    <div class="glossary-search">
+      <input type="text" id="glossaryFilter" placeholder="🔍 Buscar por nombre o sigla (ej: CABF, TCCMR, Falabella)..." oninput="filterGlossary()">
+    </div>
+    <div class="glossary-tables">
+      <div class="glossary-card">
+        <h4>Productos</h4>
+        <table id="tableProducts">
+          <thead><tr><th>Nombre</th><th>Sigla</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="glossary-card">
+        <h4>Senders / BUs</h4>
+        <table id="tableSenders">
+          <thead><tr><th>Nombre</th><th>Sigla</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </div>
 
 <script>
   let mode = 'propios';
 
-  // EXTRACTOS EXACTOS DEL EXCEL (BBDD MP, BBDD MPA, Glosario, Tablas Auxiliares)
   const allSenders = ['bf', 'cmrpts', 'fb', 'fz', 'fpay', 'ln', 'sodi', 'tottos', 'saga', 'bf-ipg', 'bf-soicos', 'fb-soicos', 'bf-sm', 'cmrpts-sm', 'fb-sm', 'fazil-sm', 'fpay-sm', 'ln-sm', 'sodi-sm', 'tottus-sm', 'saga-sm', 'banco-falabella', 'cmr-puntos', 'falabella', 'fazil', 'linio', 'sodimac', 'tottus', 'cvd-bancofalabella', 'cvd-sodimac', 'cvd-falabella', 'cvd-tottus', 'cvd-ikea'];
-  
   const allProducts = ['CABF', 'CAC', 'TCCMR', 'TCCMRADI', 'CCC', 'CTANC', 'CC', 'CH', 'CAUTO', 'AV', 'SAV', 'RC', 'CV', 'FM', 'DP', 'SV', 'SS', 'SAUT', 'CMRP', 'CJ', 'CJG', 'LY', 'FG', 'QR', 'BP', 'DB', 'AL', 'EDDU', 'CDAT', 'CDT', 'DIG', 'CAP', 'CT', 'RT', 'CONS', 'CCNCJ', 'CMR', 'BNCO', 'PYME', 'VJ', 'cuenta-ahorro-banco-falabella', 'cuenta-ahorro-clasica', 'tarjeta-credito-cmr', 'tarjeta-credito-cmr-adicional', 'cuenta-corriente-cliente', 'cta-cte-nc', 'credito-consumo', 'credito-hipotecario', 'credito-automotriz', 'avance', 'super-avance', 'rapicash', 'cuenta-vista', 'fondos-mutuos', 'deposito-a-plazo', 'seguro-vida', 'seguro-siniestro', 'seguro-automotriz', 'cmr-puntos', 'cuenta-joven', 'canje', 'loyalty', 'figital', 'codigo-qr', 'bip', 'debito', 'alianzas', 'eddu', 'cdat-inversion-banco-falabella', 'cdt-inversion-banco-falabella', 'digitalizacion', 'cuenta-ahorro-pac', 'cueteo', 'retail', 'consolidacion', 'cc-nc-joven', 'cmr', 'banco', 'pymes', 'viajes', 'seguros-fraude', 'sf-fra', 'sostenibilidad', 'search', 'rrss', 'on-us', 'on-them', 'funcionalidades', 'cuenta', 'seguros-tp', 'cuenta-sueldo', 'prestamo-efectivo', 'pre-efec', 'cts', 'dpf', 'repro', 'repro-giro', 'cuoti', 'tarjeta-credito-cmr-garantia', 'bnpl', 'cobranzas'];
 
   const allTiposCampana = ['performance', 'branding', 'branformance'];
@@ -129,6 +226,43 @@
   const formatosPropios = ['news', 'estandar', 'promocional', 'transaccional', 'invitacion', 'seguimiento', 'welcomepack', 'recordatorio', 'agradecimiento', 'encuesta', 'suscripcion', 'reserva', 'recuperacion', 'cumpleanos', 'confirmacion-transaccion', 'estado-de-cuenta', 'seguridad', 'alertas', 'consejos-financieros', 'actualizaciones', 'bienvenida', 'eventos', 'na', 'confirmacion', 'autoatencion', 'autenticacion', 'actualizacion', 'alerta', 'notificacion', 'call-to-action', 'pdf', 'ejecutivo', 'pop', 'pop-merchandising', 'pop-volantes', 'pop-afiches', 'gigantografia', 'impreso', 'enlace-sitio', 'enlace-wahtsapp', 'enlace-app', 'banner', 'video', 'site-web', 'placement', 'botones', 'enlaces', 'formulario', 'pop-up', 'ventana-de-salida', 'nativo', 'nativo-video', 'responsive', 'carrusel', 'calugas', 'push-notification', 'push-notification-link-web', 'push-notification-link-whatsapp', 'card', 'shadow', 'tweet', 'post', 'short', 'organic', 'folleto', 'cenefa', 'non_skip', 'trends', 'social_extention'];
   const formatosPagados = ['na', 'responsive', 'discovery', 'trueview', 'mixed', 'linkad', 'ppla', 'ppv', 'carrusel', 'slideshow', 'collection', 'story', 'bumper', 'banner', 'app', 'search-brand-exa', 'search-brand-phr', 'search-brand-exaphr', 'search-category-exa', 'search-category-phr', 'search-category-exaphr', 'search-comp-exa', 'search-comp-phr', 'search-comp-exaphr', 'search-dsa', 'mixto', 'post', 'push', 'pin-promocionado', 'pin-carro-de-compra', 'pin-video', 'pin-imagen', 'video', 'search', 'display', 'dv360', 'minga', 'steam-display', 'short', 'poplemedia', 'banners', 'contenido', 'nativos', 'publireportaje', 'tomadehome', 'audio ads', 'audio', 'connectedtv', 'dooh', 'top-view', 'top-feed', 'tweetcard', 'itt', 'nonskip', 'ppa', 'pplv', 'tvsync', 'interstitial', 'mensaje', 'native-video-vertical', 'native', 'itt-slider', 'contextual-video-instream', 'contextual-video-instream-onstream', 'video-pre-roll', 'trends', 'social_extention', 'pmax', 'push_ads', 'standard_banners'];
 
+  const glossaryProducts = [
+    { name: "Cuenta Ahorro Banco Falabella", acr: "CABF" }, { name: "Cuenta Ahorro Clásica", acr: "CAC" },
+    { name: "TC CMR", acr: "TCCMR" }, { name: "TC CMR ADI", acr: "TCCMRADI" },
+    { name: "Cuenta Corriente Cliente", acr: "CCC" }, { name: "CTA CTE NC", acr: "CTANC" },
+    { name: "Crédito Consumo", acr: "CC" }, { name: "Crédito Hipotecario", acr: "CH" },
+    { name: "Crédito Automotriz", acr: "CAUTO" }, { name: "Avance", acr: "AV" },
+    { name: "Super Avance", acr: "SAV" }, { name: "Rapicash", acr: "RC" },
+    { name: "Cuenta Vista", acr: "CV" }, { name: "Fondos Mutuos", acr: "FM" },
+    { name: "Depósito a Plazo", acr: "DP" }, { name: "Seguro Vida", acr: "SV" },
+    { name: "Seguro Siniestro", acr: "SS" }, { name: "Seguro Automotriz", acr: "SAUT" },
+    { name: "CMR Puntos", acr: "CMRP" }, { name: "Cuenta Joven", acr: "CJ" },
+    { name: "Canje", acr: "CJG" }, { name: "Loyalty", acr: "LY" },
+    { name: "Figital", acr: "FG" }, { name: "Código QR", acr: "QR" },
+    { name: "Bip", acr: "BP" }, { name: "Débito", acr: "DB" },
+    { name: "Alianzas", acr: "AL" }, { name: "EDDU", acr: "EDDU" },
+    { name: "CDAT Inversión Banco Falabella", acr: "CDAT" }, { name: "CDT Inversión Banco Falabella", acr: "CDT" },
+    { name: "Digitalización", acr: "DIG" }, { name: "Cuenta Ahorro PAC", acr: "CAP" },
+    { name: "Cueteo", acr: "CT" }, { name: "Retail", acr: "RT" },
+    { name: "Consolidación", acr: "CONS" }, { name: "CC NC Joven", acr: "CCNCJ" },
+    { name: "CMR", acr: "CMR" }, { name: "Banco", acr: "BNCO" },
+    { name: "Pymes", acr: "PYME" }, { name: "Viajes", acr: "VJ" }
+  ];
+
+  const glossarySenders = [
+    { name: "banco-falabella", acr: "bf" }, { name: "cmr-puntos", acr: "cmrpts" },
+    { name: "falabella", acr: "fb" }, { name: "fazil", acr: "fz" },
+    { name: "linio", acr: "fpay" }, { name: "sodimac", acr: "ln" },
+    { name: "tottus", acr: "sodi" }, { name: "tottus", acr: "tottos" },
+    { name: "saga", acr: "saga" }, { name: "banco-falabella-partner-ipg", acr: "bf-ipg" },
+    { name: "banco-falabella-partner-soicos", acr: "bf-soicos" }, { name: "falabella-partner-soicos", acr: "fb-soicos" },
+    { name: "banco-falabella-social-media", acr: "bf-sm" }, { name: "cmr-puntos-social-media", acr: "cmrpts-sm" },
+    { name: "falabella-social-media", acr: "fb-sm" }, { name: "fazil-social-media", acr: "fazil-sm" },
+    { name: "fpay-social-media", acr: "fpay-sm" }, { name: "linio-social-media", acr: "ln-sm" },
+    { name: "sodimac-social-media", acr: "sodi-sm" }, { name: "tottus-social-media", acr: "tottus-sm" },
+    { name: "saga-social-media", acr: "saga-sm" }
+  ];
+
   function init() {
     document.getElementById('launchDate').valueAsDate = new Date();
     fillSelect('sender', allSenders);
@@ -137,21 +271,29 @@
     fillSelect('estrategia', allEstrategias);
     fillSelect('term', allTerms);
     fillSelect('tipoCompra', allTiposCompra);
-    setMode('propios');
+    renderGlossary();
+    setTab('propios');
   }
 
-  function setMode(newMode) {
-    mode = newMode;
-    document.getElementById('btnPropios').className = mode === 'propios' ? 'tab-btn active' : 'tab-btn';
-    document.getElementById('btnPagados').className = mode === 'pagados' ? 'tab-btn active' : 'tab-btn';
-    
-    document.getElementById('tipoCompraGroup').style.display = mode === 'pagados' ? 'block' : 'none';
+  function setTab(tab) {
+    document.getElementById('btnPropios').className = tab === 'propios' ? 'tab-btn active' : 'tab-btn';
+    document.getElementById('btnPagados').className = tab === 'pagados' ? 'tab-btn active' : 'tab-btn';
+    document.getElementById('btnGlosario').className = tab === 'glosario' ? 'tab-btn active' : 'tab-btn';
 
-    fillSelect('source', mode === 'propios' ? sourcesPropios : sourcesPagados);
-    fillSelect('medium', mode === 'propios' ? mediumsPropios : mediumsPagados);
-    fillSelect('formato', mode === 'propios' ? formatosPropios : formatosPagados);
+    if (tab === 'glosario') {
+      document.getElementById('tabForm').style.display = 'none';
+      document.getElementById('tabGlosario').style.display = 'block';
+    } else {
+      document.getElementById('tabForm').style.display = 'block';
+      document.getElementById('tabGlosario').style.display = 'none';
+      mode = tab;
+      document.getElementById('tipoCompraGroup').style.display = mode === 'pagados' ? 'block' : 'none';
 
-    generateUTM();
+      fillSelect('source', mode === 'propios' ? sourcesPropios : sourcesPagados);
+      fillSelect('medium', mode === 'propios' ? mediumsPropios : mediumsPagados);
+      fillSelect('formato', mode === 'propios' ? formatosPropios : formatosPagados);
+      generateUTM();
+    }
   }
 
   function fillSelect(id, options) {
@@ -162,7 +304,7 @@
   function formatDate(dateStr) {
     if (!dateStr) return '';
     const parts = dateStr.split('-');
-    return `${parts[2]}-${parts[1]}-${parts[0]}`; // Convierte de YYYY-MM-DD a DD-MM-YYYY
+    return `${parts[2]}-${parts[1]}-${parts[0]}`;
   }
 
   function cleanText(text) {
@@ -172,7 +314,7 @@
   function generateUTM() {
     let rawUrl = document.getElementById('baseUrl').value.trim();
     if (!rawUrl) {
-      document.getElementById('resultUrl').innerText = "Ingresa la URL Destino para construir el enlace...";
+      document.getElementById('resultUrl').innerText = "Completa la URL de destino para generar el enlace...";
       return;
     }
 
@@ -197,11 +339,9 @@
       let utmContent = "";
 
       if (mode === 'propios') {
-        // [Fecha]_[Sender]_[Producto]_[TipoCamp]_[TextoLibre]
         utmCampaign = `${date}_${sender}_${producto}_${tipoCampana}${freeText ? '_' + freeText : ''}`;
         utmContent = estrategia;
       } else {
-        // [Fecha]_[Sender]_[Producto]_[Term]_[Estrategia]_[TipoCamp]_[Source]_[Formato]_[TextoLibre]
         utmCampaign = `${date}_${sender}_${producto}_${term}_${estrategia}_${tipoCampana}_${source}_${formato}${freeText ? '_' + freeText : ''}`;
         utmContent = `${sender}_${producto}_${formato}_${tipoCompra}`;
       }
@@ -219,11 +359,43 @@
     }
   }
 
+  function renderGlossary() {
+    const tbodyProducts = document.querySelector('#tableProducts tbody');
+    const tbodySenders = document.querySelector('#tableSenders tbody');
+
+    tbodyProducts.innerHTML = glossaryProducts.map(item => `<tr><td>${item.name}</td><td><span class="badge-acronym">${item.acr}</span></td></tr>`).join('');
+    tbodySenders.innerHTML = glossarySenders.map(item => `<tr><td>${item.name}</td><td><span class="badge-acronym">${item.acr}</span></td></tr>`).join('');
+  }
+
+  function filterGlossary() {
+    const filter = document.getElementById('glossaryFilter').value.toLowerCase();
+    
+    const filterTable = (tbody, data) => {
+      tbody.innerHTML = data
+        .filter(item => item.name.toLowerCase().includes(filter) || item.acr.toLowerCase().includes(filter))
+        .map(item => `<tr><td>${item.name}</td><td><span class="badge-acronym">${item.acr}</span></td></tr>`)
+        .join('');
+    };
+
+    filterTable(document.querySelector('#tableProducts tbody'), glossaryProducts);
+    filterTable(document.querySelector('#tableSenders tbody'), glossarySenders);
+  }
+
   function copyToClipboard() {
     const textToCopy = document.getElementById('resultUrl').innerText;
-    if (textToCopy && !textToCopy.startsWith("Ingresa") && !textToCopy.startsWith("URL no")) {
+    const btn = document.getElementById('btnCopy');
+
+    if (textToCopy && !textToCopy.startsWith("Completa") && !textToCopy.startsWith("URL no")) {
       navigator.clipboard.writeText(textToCopy);
-      alert('¡URL copiada con éxito!');
+      
+      // Feedback visual al copiar
+      btn.classList.add('copied');
+      btn.querySelector('span').innerText = '¡Copiado con éxito! ✓';
+      
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.querySelector('span').innerText = 'Copiar URL al Portapapeles';
+      }, 2000);
     }
   }
 
